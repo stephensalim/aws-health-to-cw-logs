@@ -1,0 +1,81 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: 'AWS Health Events to CloudWatch Logs'
+
+Parameters:
+  LogGroupRetentionDays:
+    Type: Number
+    Default: 30
+    Description: 'CloudWatch Log Group retention period in days'
+
+Resources:
+  # CloudWatch Log Group
+  HealthEventsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/health-events/${AWS::StackName}'
+      RetentionInDays: !Ref LogGroupRetentionDays
+
+  # Lambda Function
+  HealthEventProcessor:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-health-event-processor'
+      CodeUri: src/
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.12
+      Timeout: 60
+      Environment:
+        Variables:
+          LOG_GROUP_NAME: !Ref HealthEventsLogGroup
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - logs:CreateLogStream
+                - logs:PutLogEvents
+                - logs:DescribeLogStreams
+              Resource: !GetAtt HealthEventsLogGroup.Arn
+
+  # EventBridge Rule for AWS Health Events
+  HealthEventRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub '${AWS::StackName}-health-events-rule'
+      Description: 'Capture AWS Health events'
+      EventPattern:
+        source:
+          - 'aws.health'
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt HealthEventProcessor.Arn
+          Id: 'HealthEventProcessorTarget'
+
+  # Permission for EventBridge to invoke Lambda
+  LambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref HealthEventProcessor
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt HealthEventRule.Arn
+
+Outputs:
+  LogGroupName:
+    Description: 'CloudWatch Log Group for Health Events'
+    Value: !Ref HealthEventsLogGroup
+    Export:
+      Name: !Sub '${AWS::StackName}-LogGroup'
+  
+  LambdaFunctionArn:
+    Description: 'Lambda Function ARN'
+    Value: !GetAtt HealthEventProcessor.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-LambdaArn'
+  
+  EventRuleArn:
+    Description: 'EventBridge Rule ARN'
+    Value: !GetAtt HealthEventRule.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-EventRuleArn'

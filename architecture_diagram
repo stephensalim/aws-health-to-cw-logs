@@ -1,0 +1,36 @@
+digraph "AWS Health Events to CloudWatch Logs Architecture" {
+	graph [bgcolor=white fontcolor="#2D3436" fontname="Sans-Serif" fontsize=14 label="AWS Health Events to CloudWatch Logs Architecture" nodesep=0.8 pad=0.5 rankdir=TB ranksep=1.0 splines=ortho]
+	node [fixedsize=true fontcolor="#2D3436" fontname="Sans-Serif" fontsize=12 height=1.5 imagescale=true labelloc=b shape=box style=rounded width=2.0]
+	edge [color="#7B8894" fontsize=11]
+	subgraph "cluster_AWS Health Dashboard" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="AWS Health Dashboard" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"00346fa0107340e2945fb96096f81536" [label="AWS Health
+Events" height=2.3 image="C:\Users\sssalim\AppData\Roaming\Python\Python313\site-packages\resources/aws/management\cloudwatch-event-event-based.png" shape=none]
+	}
+	subgraph "cluster_Amazon EventBridge" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="Amazon EventBridge" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		ada6807cd0d042a2b0e695795322d331 [label="Health Events Rule
+(source: aws.health)" height=2.3 image="C:\Users\sssalim\AppData\Roaming\Python\Python313\site-packages\resources/aws/integration\eventbridge.png" shape=none]
+	}
+	subgraph "cluster_AWS Lambda" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="AWS Lambda" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"628de570387a42b089ebb12b984b01a8" [label="Health Event
+Processor
+(Python 3.12)" height=2.7 image="C:\Users\sssalim\AppData\Roaming\Python\Python313\site-packages\resources/aws/compute\lambda.png" shape=none]
+	}
+	subgraph "cluster_Amazon CloudWatch Logs" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="Amazon CloudWatch Logs" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"9beae647949d4c72b7ca54d1c361b984" [label="Log Group
+/aws/health-events/
+{stack-name}
+
+Daily Streams:
+health-events-YYYY-MM-DD" height=3.9 image="C:\Users\sssalim\AppData\Roaming\Python\Python313\site-packages\resources/aws/management\cloudwatch.png" shape=none]
+	}
+	"00346fa0107340e2945fb96096f81536" -> ada6807cd0d042a2b0e695795322d331 [label="Emits health events
+(service issues, scheduled changes)" dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	ada6807cd0d042a2b0e695795322d331 -> "628de570387a42b089ebb12b984b01a8" [label="Triggers on match
+(JSON payload)" dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"628de570387a42b089ebb12b984b01a8" -> "9beae647949d4c72b7ca54d1c361b984" [label="Writes structured logs
+(timestamp, eventType, service, etc.)" dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+}

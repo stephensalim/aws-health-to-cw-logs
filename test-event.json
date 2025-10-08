@@ -1,0 +1,7 @@
+[
+  {
+    "Source": "aws.health",
+    "DetailType": "AWS Health Event",
+    "Detail": "{\"eventArn\":\"arn:aws:health:us-east-1::event/EC2/AWS_EC2_INSTANCE_STORE_DRIVE_PERFORMANCE_DEGRADED/123456789\",\"service\":\"EC2\",\"eventTypeCode\":\"AWS_EC2_INSTANCE_STORE_DRIVE_PERFORMANCE_DEGRADED\",\"eventTypeCategory\":\"issue\",\"startTime\":\"Sat, 05 Jun 2021 15:33:00 GMT\",\"endTime\":\"Sat, 05 Jun 2021 15:33:00 GMT\",\"lastUpdatedTime\":\"Sat, 05 Jun 2021 15:33:00 GMT\",\"statusCode\":\"closed\",\"eventDescription\":[{\"language\":\"en_US\",\"latestDescription\":\"A small number of EBS-backed EC2 instances may experience degraded performance on their instance store (ephemeral) drives.\"}],\"affectedEntities\":[{\"entityArn\":\"arn:aws:ec2:us-east-1:123456789012:instance/i-1234567890abcdef0\",\"entityValue\":\"i-1234567890abcdef0\",\"lastUpdatedTime\":\"Sat, 05 Jun 2021 15:33:00 GMT\",\"statusCode\":\"RESOLVED\"}]}"
+  }
+]
